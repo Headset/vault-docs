@@ -63,8 +63,8 @@ The Menu Data product exposes four secure views in your shared database, all und
 | CATEGORY | TEXT | Top-level category | Vapor Pens |
 | SUBCATEGORY | TEXT | Subcategory | Cartridge |
 | LABEL | TEXT | Display label (e.g., Sativa / Indica / Hybrid) | Hybrid |
-| PRICE | NUMBER | Current shelf price | 45 |
-| ORIGINAL_PRICE | NUMBER | Pre-discount price (if any) | 55 |
+| PRICE | NUMBER | Current shelf price. NULL when the listed price isn't a real one (see note) | 45 |
+| ORIGINAL_PRICE | NUMBER | Pre-discount price (if any). NULL when the listed price isn't a real one (see note) | 55 |
 | ON_SALE | BOOLEAN | Flagged as on-sale on the menu | true |
 | DISCOUNT_LABEL | TEXT | Free-text discount label | 20% off |
 | QUANTITY_IN_STOCK | NUMBER | Current observed stock count | 12 |
@@ -94,6 +94,13 @@ The Menu Data product exposes four secure views in your shared database, all und
 - `AVG_DAILY_UNITS_SOLD` here is **per-item**, not store-level. Don't confuse with `stores.avg_daily_units_sold`.
 - `EST_DAYS_ON_HAND` divides `QUANTITY_IN_STOCK` by recent sell rate; treat very small or very large values as approximate.
 - `ORIGINAL_PRODUCT_NAME` is the raw scraped string; `PRODUCT_NAME` is canonicalized. They usually match.
+- `PRICE` and `ORIGINAL_PRICE` can be NULL. Since 2026-11-30, a listed price of $0 or less, or one at or above a ceiling for its category, is published as NULL. These are retailer placeholders or typos, such as $999. The item stays on the menu. The ceilings are:
+  - $500: pre-rolls, edibles, beverages, capsules, tinctures, topicals, vape carts with a size, and flower up to 14 g.
+  - $750: larger flower and concentrates.
+  - $998.99: vaporizer devices.
+  - Accessories have no ceiling.
+
+  When `PRICE` is NULL, `ON_SALE` is false. A NULL means "no believable price", not "free": filter with `WHERE price IS NOT NULL` before averaging or ranking prices.
 
 ## View: `DEALS`
 
